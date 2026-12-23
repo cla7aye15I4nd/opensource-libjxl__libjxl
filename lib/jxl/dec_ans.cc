@@ -203,10 +203,12 @@ Status DecodeANSCodes(JxlMemoryManager* memory_manager,
     result->huffman_data.resize(num_histograms);
     std::vector<uint16_t> alphabet_sizes(num_histograms);
     for (size_t c = 0; c < num_histograms; c++) {
-      alphabet_sizes[c] = DecodeVarLenUint16(in) + 1;
-      if (alphabet_sizes[c] > max_alphabet_size) {
-        return JXL_FAILURE("Alphabet size is too long: %u", alphabet_sizes[c]);
+      uint32_t alphabet_size =
+          static_cast<uint32_t>(DecodeVarLenUint16(in)) + 1;
+      if (alphabet_size > max_alphabet_size) {
+        return JXL_FAILURE("Alphabet size is too long: %u", alphabet_size);
       }
+      alphabet_sizes[c] = static_cast<uint16_t>(alphabet_size);
     }
     for (size_t c = 0; c < num_histograms; c++) {
       if (alphabet_sizes[c] > 1) {
